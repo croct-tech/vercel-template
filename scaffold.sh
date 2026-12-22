@@ -123,22 +123,27 @@ rm -rf build
 mkdir build
 cd build
 
-COMMAND="npx --yes croct@latest --stateless --no-interaction --dnd use $CROCT_PROJECT_TEMPLATE"
+if [[ "$CROCT_PROJECT_TEMPLATE" == -* ]]; then
+  echo "Environment variable 'CROCT_PROJECT_TEMPLATE' is invalid."
+  exit 1
+fi
+
+COMMAND=(npx --yes croct@latest --stateless --no-interaction --dnd use "$CROCT_PROJECT_TEMPLATE")
 
 if is_token_expired "${CROCT_CLI_TOKEN:-}"; then
   if [ -n "${CROCT_API_KEY:-}" ]; then
      env -u CROCT_TOKEN \
         CROCT_API_KEY="$CROCT_API_KEY" \
         CROCT_SKIP_API_KEY_SETUP=true \
-        bash -c "$COMMAND"
+        "${COMMAND[@]}"
   else
-     bash -c "npx --yes croct@latest --dnd use $CROCT_PROJECT_TEMPLATE"
+     npx --yes croct@latest --dnd use "$CROCT_PROJECT_TEMPLATE"
   fi
 else
   env -u CROCT_API_KEY \
     CROCT_TOKEN="$CROCT_CLI_TOKEN" \
     CROCT_SKIP_API_KEY_SETUP=true \
-    bash -c "$COMMAND"
+    "${COMMAND[@]}"
 fi
 
 cd ..
